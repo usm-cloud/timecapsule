@@ -42,10 +42,19 @@ if (PHP_SAPI !== 'cli') {
     });
 }
 
-// Sessions are plain files in storage/sessions/.
+// With SESSION_TABLE set, sessions live in DynamoDB, so any server behind the load balancer
+// can serve any request. Without it (local Docker) they stay files in storage/sessions/.
 function start_session(): void
 {
-    session_save_path(ROOT_DIR . '/storage/sessions');
+    $table = config('SESSION_TABLE');
+    if ($table !== null) {
+        // No access keys: the SDK takes them from the instance role (timecapsule-dev-app-role).
+        // Item key "id" and TTL attribute "expires" are the handler defaults, the table uses the same names.
+        $client = new Aws\DynamoDb\DynamoDbClient(['region' => config('AWS_REGION', 'eu-central-1')]);
+        Aws\DynamoDb\SessionHandler::fromClient($client, ['table_name' => $table])->register();
+    } else {
+        session_save_path(ROOT_DIR . '/storage/sessions');
+    }
     session_name('timecapsule_session');
     session_set_cookie_params([
         'httponly' => true,
