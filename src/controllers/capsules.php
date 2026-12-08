@@ -52,12 +52,14 @@ function capsules_store(): void
     $data['user_id'] = (int) $user['id'];
     $capsule = capsule_create($data);
 
-    // 3. "Send" the confirmation e-mail. This is the slow part of the request (see mailer.php).
+    // 3. Send the confirmation e-mail (see mailer.php).
     $recipient = $capsule['recipient_email'] ?? $user['email'];
     $text = sprintf('Capsule "%s" was sealed for you until %s.', $capsule['title'], format_utc($capsule['open_at']));
-    mail_send($capsule, $recipient, $text);
-
-    flash('success', 'Capsule sealed.');
+    if (mail_send($capsule, $recipient, $text)) {
+        flash('success', 'Capsule sealed.');
+    } else {
+        flash('error', 'Capsule sealed, but the e-mail to ' . $recipient . ' could not be sent.');
+    }
     redirect('/capsules/' . $capsule['id']);
 }
 

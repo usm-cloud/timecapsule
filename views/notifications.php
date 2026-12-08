@@ -2,7 +2,7 @@
 <div class="page-head">
   <div>
     <h1>Notifications</h1>
-    <p class="subtitle">Emails the app would have sent. Nothing is delivered yet.</p>
+    <p class="subtitle">Emails about your capsules.</p>
   </div>
 </div>
 

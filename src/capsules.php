@@ -86,12 +86,12 @@ function open_due_capsules(): void
     )->fetchAll();
 
     foreach ($opened as $capsule) {
-        notify_insert(
-            (int) $capsule['id'],
-            (int) $capsule['user_id'],
-            $capsule['recipient_email'] ?? $capsule['email'],
-            sprintf('Your capsule "%s" is now open.', $capsule['title'])
-        );
+        $message = sprintf('Your capsule "%s" is now open.', $capsule['title']);
+        $recipient = $capsule['recipient_email'] ?? $capsule['email'];
+        if (config('MAIL_FROM') !== null) {
+            ses_send(config('MAIL_FROM'), $recipient, $message); // a failure is only logged
+        }
+        notify_insert((int) $capsule['id'], (int) $capsule['user_id'], $recipient, $message);
     }
 }
 
